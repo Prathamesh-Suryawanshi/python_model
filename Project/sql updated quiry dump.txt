@@ -1,0 +1,35 @@
+
+-- Delete all data from tables
+DELETE FROM configurations_selected_products;  -- Child table first
+DELETE FROM configurations;
+DELETE FROM dimension_maintenance_columns;     -- Child table first  
+DELETE FROM dimension_maintenance;
+DELETE FROM dimension;
+-- Add created_by columns to the empty tables
+ALTER TABLE configurations 
+ADD COLUMN created_by VARCHAR(255) NOT NULL;
+
+ALTER TABLE dimension 
+ADD COLUMN created_by VARCHAR(255) NOT NULL;
+
+ALTER TABLE dimension_maintenance 
+ADD COLUMN created_by VARCHAR(255) NOT NULL;
+
+-- Create indexes
+CREATE INDEX idx_configurations_created_by ON configurations(created_by);
+CREATE INDEX idx_dimension_created_by ON dimension(created_by);
+CREATE INDEX idx_dimension_maintenance_created_by ON dimension_maintenance(created_by);
+
+ALTER TABLE dimension_maintenance 
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN last_modified TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+
+UPDATE dimension_maintenance 
+SET created_at = CURRENT_TIMESTAMP, 
+    last_modified = CURRENT_TIMESTAMP 
+WHERE created_at IS NULL OR last_modified IS NULL;
+
+
+ALTER TABLE dimension_maintenance 
+MODIFY COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
